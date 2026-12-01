@@ -82,6 +82,8 @@ public abstract class UnifiedMixinConfigPlugin implements IMixinConfigPlugin {
                 };
 
                 switch (names[i]) {
+                    case "client", "dedicatedserver":
+                        continue;
                     case "not":
                         invert = !invert;
                         continue;
@@ -186,7 +188,12 @@ public abstract class UnifiedMixinConfigPlugin implements IMixinConfigPlugin {
         if (mixinAnnotation.desc.equals(Type.getDescriptor(MixinCondition.class))) {
             boolean result = true;
 
-            MixinCondition.Type type = Annotations.getValue(mixinAnnotation, "type");
+            MixinCondition.Type type = Annotations.getValue(
+                    mixinAnnotation,
+                    "type",
+                    MixinCondition.Type.class,
+                    MixinCondition.Type.DEVELOPMENT_ENVIRONMENT
+            );
             switch (type) {
                 case DEVELOPMENT_ENVIRONMENT:
                     result = UnifiedPlatform.isDevelopmentEnvironment();
@@ -283,7 +290,12 @@ public abstract class UnifiedMixinConfigPlugin implements IMixinConfigPlugin {
 
         if (mixinAnnotation.desc.equals(Type.getDescriptor(MixinConditions.class))) {
             List<AnnotationNode> value = Annotations.getValue(mixinAnnotation, "value", true);
-            MixinConditions.Mode mode = Annotations.getValue(mixinAnnotation, "mode");
+            MixinConditions.Mode mode = Annotations.getValue(
+                    mixinAnnotation,
+                    "mode",
+                    MixinConditions.Mode.class,
+                    MixinConditions.Mode.AND
+            );
 
             Boolean shouldApply = null;
             for (AnnotationNode annotation : value) {
